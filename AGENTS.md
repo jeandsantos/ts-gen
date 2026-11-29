@@ -14,7 +14,7 @@ Single-context layout. Before exploring domain concepts or proposing architectur
 
 ## Documentation guidelines
 
-Before writing or changing documentation files, read `docs/agents/documentation-guidelines.md` and apply its preferences.
+Before writing or changing documentation files, read `docs/agents/docs-guidelines.md` and apply its preferences.
 
 ## Coding guidelines
 
