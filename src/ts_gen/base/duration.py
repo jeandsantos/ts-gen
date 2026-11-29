@@ -1,12 +1,11 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import timedelta
 from typing import ClassVar
 
-from ts_gen.base.time_unit import TimeUnit, UnitType
+from ts_gen.base.time_unit import RATE_UNITS, STEP_UNITS, TimeUnit, UnitType
 from ts_gen.errors import ValidationError
 
 _TIMEDELTA_KWARG_BY_UNIT = {
@@ -40,7 +39,8 @@ class Duration:
             raise ValidationError("Duration value must be a positive integer")
 
     @classmethod
-    def parse(cls, text: str, *, label: str, unit_type: UnitType, allowed: Collection[TimeUnit]) -> Duration:
+    def parse(cls, text: str, *, unit_type: UnitType, label: str = "step") -> Duration:
+
         if not isinstance(text, str):
             raise ValidationError(f"{label} must be a string, got {type(text).__name__}")
 
@@ -53,6 +53,7 @@ class Duration:
             raise ValidationError(f"{label} {text!r} must be greater than zero")
 
         unit = TimeUnit.from_alias(match["unit"])
+        allowed = cls._get_allowed_units(unit_type)
         if unit is None or unit not in allowed:
             supported_units = ", ".join(sorted(allowed, key=_unit_magnitude))
             raise ValidationError(
@@ -63,3 +64,12 @@ class Duration:
 
     def to_timedelta(self) -> timedelta:
         return timedelta(**{_TIMEDELTA_KWARG_BY_UNIT[self.unit]: self.value})
+
+    @classmethod
+    def _get_allowed_units(cls, unit_type: UnitType) -> frozenset[TimeUnit]:
+        if unit_type == UnitType.STEP:
+            return STEP_UNITS
+        elif unit_type == UnitType.RATE:
+            return RATE_UNITS
+        else:
+            raise ValidationError(f"Unsupported unit type: {unit_type}")

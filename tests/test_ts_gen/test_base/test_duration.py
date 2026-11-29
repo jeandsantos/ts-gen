@@ -3,7 +3,7 @@ from datetime import timedelta
 import pytest
 
 from ts_gen.base.duration import Duration
-from ts_gen.base.time_unit import RATE_UNITS, STEP_UNITS, TimeUnit, UnitType
+from ts_gen.base.time_unit import TimeUnit, UnitType
 from ts_gen.errors import ValidationError
 
 
@@ -19,36 +19,32 @@ class TestDuration:
             Duration(value=value, unit=TimeUnit.MINUTE)
 
     def test_parse_valid(self):
-        assert Duration.parse("15m", label="step", unit_type=UnitType.STEP, allowed=STEP_UNITS) == Duration(
-            value=15, unit=TimeUnit.MINUTE
-        )
+        assert Duration.parse("15m", unit_type=UnitType.STEP) == Duration(value=15, unit=TimeUnit.MINUTE)
 
     def test_parse_whitespace_and_separator(self):
-        assert Duration.parse(" 15 m ", label="step", unit_type=UnitType.STEP, allowed=STEP_UNITS) == Duration(
-            value=15, unit=TimeUnit.MINUTE
-        )
+        assert Duration.parse(" 15 m ", unit_type=UnitType.STEP) == Duration(value=15, unit=TimeUnit.MINUTE)
 
     def test_parse_not_a_string(self):
         with pytest.raises(ValidationError, match="must be a string, got int"):
-            Duration.parse(15, label="step", unit_type=UnitType.STEP, allowed=STEP_UNITS)  # ty: ignore[invalid-argument-type]
+            Duration.parse(15, unit_type=UnitType.STEP)  # ty: ignore[invalid-argument-type]
 
     @pytest.mark.parametrize("text", ["", "m", "15", "m15", "1.5m", "-15m"])
     def test_parse_malformed(self, text):
         with pytest.raises(ValidationError, match="must be a positive integer followed by a unit"):
-            Duration.parse(text, label="step", unit_type=UnitType.STEP, allowed=STEP_UNITS)
+            Duration.parse(text, unit_type=UnitType.STEP)
 
     def test_parse_zero_value(self):
         with pytest.raises(ValidationError, match="must be greater than zero"):
-            Duration.parse("0m", label="step", unit_type=UnitType.STEP, allowed=STEP_UNITS)
+            Duration.parse("0m", unit_type=UnitType.STEP)
 
     @pytest.mark.parametrize("text", ["15x", "15d"])
     def test_parse_disallowed_unit(self, text):
         with pytest.raises(ValidationError, match="invalid step unit, allowed units are: s, m, h"):
-            Duration.parse(text, label="step", unit_type=UnitType.STEP, allowed=STEP_UNITS)
+            Duration.parse(text, unit_type=UnitType.STEP)
 
     def test_parse_allowed_units_sorted_by_magnitude(self):
         with pytest.raises(ValidationError, match="allowed units are: us, ms, s, m, h, d, w"):
-            Duration.parse("15x", label="rate", unit_type=UnitType.RATE, allowed=RATE_UNITS)
+            Duration.parse("15x", unit_type=UnitType.RATE)
 
     @pytest.mark.parametrize(
         ("unit", "expected"),
