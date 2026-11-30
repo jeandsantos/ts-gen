@@ -12,7 +12,7 @@ from ts_gen.errors import ValidationError
 
 @dataclass
 class TimeGrid:
-    """An ordered Polars series of timestamps."""
+    """An ordered series of timestamps."""
 
     timestamps: pl.Series
 
