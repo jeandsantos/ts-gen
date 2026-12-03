@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 from dataclasses import dataclass
+from hashlib import blake2b
 
 import numpy as np
 import polars as pl
@@ -60,8 +61,9 @@ class Recipe:
         grid = TimeGrid.build(start, end, step)
         values = pl.Series(values=[0] * len(grid.timestamps), dtype=pl.Float64)
 
-        for _, operation in self.operations:
-            values = operation.apply(values, grid)
+        for name, operation in self.operations:
+            rng = _operation_rng(seed, name)
+            values = operation.apply(values, grid, rng)
 
         return GenerationResult(observed=values, seed=seed)
 
@@ -76,3 +78,9 @@ def _resolve_seed(seed: int | None) -> int:
         raise ValidationError(f"seed must be a non-negative integer or None, got {seed!r}")
 
     return seed
+
+
+def _operation_rng(seed: int, name: str) -> np.random.Generator:
+    digest = blake2b(name.encode("utf-8"), digest_size=16).digest()
+    spawn_key = tuple(int.from_bytes(digest[i : i + 4], "little") for i in range(0, len(digest), 4))
+    return np.random.default_rng(np.random.SeedSequence(seed, spawn_key=spawn_key))
