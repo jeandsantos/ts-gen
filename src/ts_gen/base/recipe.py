@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import datetime
 from dataclasses import dataclass
+from typing import cast
 
 import numpy as np
 import polars as pl
@@ -69,8 +70,8 @@ class Recipe:
 def _resolve_seed(seed: int | None) -> int:
     if seed is None:
         entropy = np.random.SeedSequence().entropy
-        assert isinstance(entropy, int)
-        return entropy
+
+        return cast(int, entropy)
 
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise ValidationError(f"seed must be a non-negative integer or None, got {seed!r}")
