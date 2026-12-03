@@ -31,7 +31,16 @@ class UnitType(StrEnum):
     RATE = "rate"
 
 
-STEP_UNITS = frozenset({TimeUnit.SECOND, TimeUnit.MINUTE, TimeUnit.HOUR})
+STEP_UNITS = frozenset(
+    {
+        TimeUnit.MICROSECOND,
+        TimeUnit.MILLISECOND,
+        TimeUnit.SECOND,
+        TimeUnit.MINUTE,
+        TimeUnit.HOUR,
+        TimeUnit.DAY,
+    }
+)
 """Units accepted for sampling steps."""
 
 RATE_UNITS = frozenset(TimeUnit)

@@ -37,9 +37,9 @@ class TestDuration:
         with pytest.raises(ValidationError, match="must be greater than zero"):
             Duration.parse("0m", unit_type=UnitType.STEP)
 
-    @pytest.mark.parametrize("text", ["15x", "15d"])
+    @pytest.mark.parametrize("text", ["15x", "15w"])
     def test_parse_disallowed_unit(self, text):
-        with pytest.raises(ValidationError, match="invalid step unit, allowed units are: s, m, h"):
+        with pytest.raises(ValidationError, match="invalid step unit, allowed units are: us, ms, s, m, h, d"):
             Duration.parse(text, unit_type=UnitType.STEP)
 
     def test_parse_allowed_units_sorted_by_magnitude(self):

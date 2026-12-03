@@ -11,5 +11,6 @@ class GenerationResult:
     ``seed`` is the effective seed, which reproduces the run when passed back to ``Recipe.generate``.
     """
 
+    timestamp: pl.Series
     observed: pl.Series
     seed: int

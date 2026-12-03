@@ -64,7 +64,7 @@ class Recipe:
         for _, operation in self.operations:
             values = operation.apply(values, grid)
 
-        return GenerationResult(observed=values, seed=seed)
+        return GenerationResult(timestamp=grid.timestamps, observed=values, seed=seed)
 
 
 def _resolve_seed(seed: int | None) -> int:
