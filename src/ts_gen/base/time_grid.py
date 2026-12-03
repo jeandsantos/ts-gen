@@ -25,7 +25,11 @@ class TimeGrid:
         if (start_ts.utcoffset() is None) != (end_ts.utcoffset() is None):
             raise ValidationError("Start and end timestamps must both be timezone-aware or both timezone-naive.")
 
-        if start_ts >= end_ts:
+        from datetime import UTC
+
+        start_order = start_ts.astimezone(UTC) if start_ts.utcoffset() is not None else start_ts
+        end_order = end_ts.astimezone(UTC) if end_ts.utcoffset() is not None else end_ts
+        if start_order >= end_order:
             raise ValidationError("Start time must be before end time.")
 
         step_delta = Duration.parse(step, unit_type=UnitType.STEP).to_timedelta()
