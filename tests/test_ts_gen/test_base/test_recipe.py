@@ -1,6 +1,6 @@
 import pytest
 
-from ts_gen.base.recipe import Recipe
+from ts_gen.base.recipe import Recipe, RecipeError
 from ts_gen.operations.operation import Operation
 
 
@@ -31,5 +31,8 @@ class TestRecipe:
         assert new_recipe.operations == (("dummy", dummy_operation),)
         assert recipe.operations == (), "Original recipe should remain unchanged after adding an operation"
 
-        with pytest.raises(ValueError, match="Operation with name 'dummy' already exists"):
+        with pytest.raises(
+            RecipeError,
+            match=r"Operation with name 'dummy' already exists. Operation names must be unique.",
+        ):
             new_recipe.add(dummy_operation, "dummy")
